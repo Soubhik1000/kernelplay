@@ -4,7 +4,7 @@ import { Wall } from "../prefabs/Wall.js";
 import { Bullet } from "../prefabs/Bullet.js";
 import { Layers } from "../../../src/index.js";
 import { KeyCode } from "../../../src/index.js";
-import { MouseButton, Mathf, HashString } from "../../../src/index.js";
+import { MouseButton, Mathf, HashString, Time } from "../../../src/index.js";
 
 
 // import * as PIXI from "pixi.js";
@@ -63,6 +63,7 @@ export class PlayerController extends ScriptComponent {
 
     update(dt) {
         // if (!(dt > 0)) return;
+        // if (dt <= 0) return;
         const rb = this.entity.getComponent("rigidbody");
         const transform = this.entity.getComponent("transform");
 
@@ -382,8 +383,13 @@ export class PlayerController extends ScriptComponent {
             // this.entity.scene.game.physics.ignoreTimeScale = false;
 
             // this.game.setTimeScale(0);
-            this.game.setTimeScale(0.5);
-            
+            this.game.setTimeScale(2);
+
+        }
+
+        if (Keyboard.wasPressed(KeyCode.Escape)) {
+            const nextScale = Time.timeScale === 0 ? 1 : 0;
+            this.game.setTimeScale(nextScale);
         }
 
         if (Keyboard.wasPressed(KeyCode.J)) {

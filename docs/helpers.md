@@ -34,6 +34,39 @@ Mathf.lerp(current, target, 0.1)
 Mathf.degToRad(90)
 ```
 
+## Time & Time Scale
+
+```js
+Time.deltaTime              // scaled delta (0 when paused)
+Time.unscaledDeltaTime      // raw delta (always advances)
+Time.fixedDeltaTime         // base fixed-step interval (seconds)
+Time.time                   // total scaled elapsed time
+Time.unscaledTime           // total unscaled elapsed time
+Time.timeScale              // 1.0 = normal, 0.25 = slow-mo, 0 = paused
+Time.fps                    // current frames per second
+
+game.setTimeScale(0.25)     // slow motion
+game.setTimeScale(0)        // pause gameplay/physics
+game.setTimeScale(1)        // normal speed
+```
+
+## Per-Body Time Scale (`RigidbodyComponent`)
+
+```js
+// Player or special entity that stays normal speed during slow-mo / pause
+entity.addComponent("rigidbody", new RigidbodyComponent({
+  ignoreTimeScale: true
+}));
+
+// Custom per-body scale relative to unscaled time
+entity.addComponent("rigidbody", new RigidbodyComponent({
+  timeScale: 0.5
+}));
+
+rb.setIgnoreTimeScale(true);
+rb.setTimeScale(1.0);
+```
+
 ## Timer & Cooldown
 
 ```js
@@ -63,11 +96,4 @@ player.addComponent("controller", new PlayerController({
 }));
 
 // Inside PlayerController — available as this.enemy, this.camera1, this.force
-```
-
-## Debug Mode
-
-```js
-game.config.debugPhysics = true;   // or press F1 in-game
-// 🟢 Green = grounded · 🔴 Red = airborne · 🟡 Yellow = trigger
 ```

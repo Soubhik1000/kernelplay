@@ -107,7 +107,10 @@ export class Loop {
     this.lastTime = currentTime;
 
     // 1. Clamp rawDt BEFORE scaling so fast-forward isn't capped
-    const unscaledDt = Math.min(rawDt, this.maxDt);
+    // const unscaledDt = Math.min(rawDt, this.maxDt);
+    // const scaledDt = unscaledDt * this.timeScale;
+    
+    const unscaledDt = Math.min(Math.max(0, rawDt), this.maxDt);
     const scaledDt = unscaledDt * this.timeScale;
 
     // Tab switch guard

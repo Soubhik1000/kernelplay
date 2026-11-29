@@ -11,7 +11,7 @@ import { CanvasRenderer } from "../graphics/CanvasRenderer.js";
 import { Camera2D } from "./components/Camera2D.js";
 import { AudioManager } from "./AudioManager.js";
 import { UICanvas } from "./ui/Uicanvas.js";
-import {DebugOverlay} from "./DebugOverlay.js"
+import { DebugOverlay } from "./DebugOverlay.js"
 import { DebugStats } from "../utils/DebugStats.js";
 import { Physics2D } from "./physics/Physics2D.js";
 import { Input } from "../input/Input.js";
@@ -50,7 +50,7 @@ export class Game {
     this.ui = new UICanvas(this);
     this.ui.init();
 
-    
+
 
     // 🔥 Inject Game into SceneManager
     this.sceneManager = new SceneManager(this);
@@ -105,12 +105,18 @@ export class Game {
 
     this.loop = new Loop({
       update: (dt, unscaledDt) => {
-        Time.update(dt, performance.now());
+        // Time.update(dt, performance.now());
+        Time.update(dt, unscaledDt, performance.now());
 
         // Gameplay uses scaled dt (skips when paused)
         // if (dt > 0) {
         //   this.update(dt);
         //   this.sceneManager.update(dt);
+        // }
+
+        // if (dt > 0) {
+        //   this.update(dt, unscaledDt);
+        //   this.sceneManager.update(dt, unscaledDt);
         // }
 
         this.update(dt, unscaledDt);
@@ -168,7 +174,7 @@ export class Game {
 
     this.init();
     this.loop.start();
-    
+
     // In Game constructor — after ui is ready:
     if (this.config.debug) {
       this.debugStats = new DebugStats(this);
@@ -181,7 +187,13 @@ export class Game {
     this.loop.stop();
   }
 
+  // setTimeScale(scale) {
+  //   this.loop.setTimeScale(scale);
+  // }
+
   setTimeScale(scale) {
-    this.loop.setTimeScale(scale);
+    const safeScale = Math.max(0, scale);
+    Time.setTimeScale(safeScale);
+    this.loop.setTimeScale(safeScale);
   }
 }

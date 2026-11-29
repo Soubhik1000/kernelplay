@@ -85,7 +85,8 @@ export class Scene {
   }
 
   fixedUpdate(dt){
-
+    // if (dt <= 0) return;
+    
     for (const entity of this.entities) {
       entity.fixedUpdate(dt);
     }
