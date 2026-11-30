@@ -15,9 +15,35 @@ export class Loop {
   [key: string]: any;
 }
 
+// export class Time {
+//   static [key: string]: any;
+//   [key: string]: any;
+// }
+
 export class Time {
-  static [key: string]: any;
-  [key: string]: any;
+  // Core deltas (seconds)
+  static delta: number;
+  static deltaTime: number;
+  static unscaledDeltaTime: number;
+  static fixedDeltaTime: number;
+
+  // Elapsed time (seconds)
+  static time: number;
+  static unscaledTime: number;
+
+  // Time scale & stats
+  static timeScale: number;
+  static maxDeltaTime: number;
+  static fps: number;
+  static frameCount: number;
+
+  static _lastFpsTime: number;
+  static _frames: number;
+
+  static update(scaledDt: number, unscaledDt?: number, now?: number): void;
+  static setTimeScale(scale: number): void;
+  static pause(): void;
+  static resume(): void;
 }
 
 export class Scene {
