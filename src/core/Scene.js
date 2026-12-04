@@ -28,10 +28,17 @@ export class Scene {
     this._gridCellSize = 128; // adjust as needed
     this.primaryCamera = null;
     this._rigidbodies = [];
+
+    // 🔥 id -> entity lookup (O(1) findById, used by setParent(id))
+    this._entityMap = new Map();
   }
 
   addEntity(entity) {
+    // already in this scene — nothing to do (also stops cascade loops)
+    if (this._entityMap.has(entity.id)) return entity;
+
     entity.scene = this;   // 🔥 inject scene
+    this._entityMap.set(entity.id, entity);
     this.entities.push(entity);
 
     // 🔥 Register all existing components
@@ -40,6 +47,12 @@ export class Scene {
     }
 
     entity._start();
+
+    // 🔥 Adding a parent brings its children into the scene too (like Unity)
+    for (const child of entity._children.slice()) {
+      this.addEntity(child);
+    }
+
     return entity;
   }
 
@@ -47,7 +60,7 @@ export class Scene {
 
     // 🔥 UPDATE CAMERAS
     for (const camera of this._cameras) {
-      if (camera.entity.active) {
+      if (camera.entity.activeInHierarchy) {
         camera.update(dt);
       }
     }
@@ -68,6 +81,8 @@ export class Scene {
 
     for (const entity of this.entities) {
       if (entity._destroyed) {
+
+        this._entityMap.delete(entity.id);
 
         // 🔥 Unregister its components
         for (const [type, comp] of Object.entries(entity.components)) {
@@ -251,7 +266,7 @@ export class Scene {
   }
 
   findById(id) {
-    return this.entities.find(e => e.id === id) || null;
+    return this._entityMap.get(id) || null;
   }
 
   findByName(name) {
@@ -295,6 +310,7 @@ export class Scene {
 
       case "mesh":
         this._meshes.push(component);
+        break;
 
       case "camera":
         this._cameras.push(component);
@@ -306,33 +322,40 @@ export class Scene {
   }
 
   _unregisterComponent(type, component) {
-    let list;
+    const remove = (list) => {
+      const index = list.indexOf(component);
+      if (index !== -1) list.splice(index, 1);
+    };
 
+    // 🔥 Must mirror _registerComponent exactly, otherwise destroyed
+    // entities keep being simulated / rendered.
     switch (type) {
       case "rigidbody2d":
-        list = this._rigidbody2D;
-        break;
       case "rigidbody":
-        list = this._rigidbody3D;
+        remove(this._rigidbodies);
+        remove(this._rigidbody2D);
+        remove(this._rigidbody3D);
         break;
       case "collider":
-        list = this._colliders;
+        remove(this._colliders);
         break;
       case "collider3D":
-        list = this._colliders3D;
+        remove(this._colliders3D);
         break;
       case "renderer":
-        list = this._renderers;
+      case "boxrender":
+      case "spriterender":
+      case "meshrender":
+        remove(this._renderers);
         break;
       case "mesh":
-        list = this._meshes;
+        remove(this._meshes);
         break;
-      default:
-        return;
+      case "camera":
+        remove(this._cameras);
+        if (this.primaryCamera === component) this.primaryCamera = null;
+        break;
     }
-
-    const index = list.indexOf(component);
-    if (index !== -1) list.splice(index, 1);
   }
 
   _dispatchCollisionEvents(a, b, isTrigger) {
@@ -401,7 +424,7 @@ export class Scene {
     this._renderGrid2D.clear();
 
     for (const renderer of this._renderers) {
-      if (!renderer.entity.active) continue;
+      if (!renderer.entity.activeInHierarchy) continue;
       this._insertRenderer2D(renderer);
     }
 

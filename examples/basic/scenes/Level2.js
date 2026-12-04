@@ -26,7 +26,11 @@ export class Level2 extends Scene {
     this.addEntity(new Wall(100, 200, t));
     this.addEntity(new Wall(400, 200, t));
     this.addEntity(new Wall(300, 400, t));
-    this.addEntity(new Wall(200, 300, t));
+
+    let wall = new Wall(200, 300, t)
+    this.addEntity(wall);
+    // wall.setParent(TestPlayer());
+
 
     const label = this.game.ui.add(new UIText({
       text: "Score: 0", anchor: "topLeft", offset: { x: 20, y: 20 },

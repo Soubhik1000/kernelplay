@@ -51,7 +51,7 @@ class PlayerScript extends ScriptComponent {
         //     keys: [KeyCode.Z, KeyCode.X],
         //     buttons: [GamepadButton.X, GamepadButton.RB],
         // });
-        this.speed = 100;
+        this.speed = 200;
     }
 
     start() {
