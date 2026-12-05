@@ -56,11 +56,19 @@ export class ShapeRenderer extends Component {
         if (!t) return this._cachedBounds;
 
         if (t._dirty || this._dirty) {
-            const w = this.width * t.scale.x;
-            const h = this.height * t.scale.y;
+            // const w = this.width * t.scale.x;
+            // const h = this.height * t.scale.y;
 
-            this._cachedBounds.x = t.position.x - w * this.anchor.x;
-            this._cachedBounds.y = t.position.y - h * this.anchor.y;
+            // this._cachedBounds.x = t.position.x - w * this.anchor.x;
+            // this._cachedBounds.y = t.position.y - h * this.anchor.y;
+
+            const wp = t.worldPosition, ws = t.worldScale;
+            const w = this.width  * Math.abs(ws.x);
+            const h = this.height * Math.abs(ws.y);
+
+            this._cachedBounds.x = wp.x - w * this.anchor.x;
+            this._cachedBounds.y = wp.y - h * this.anchor.y;
+
             this._cachedBounds.width = w;
             this._cachedBounds.height = h;
             this._dirty = false;
@@ -75,12 +83,20 @@ export class ShapeRenderer extends Component {
 
         if (t._dirty || this._dirty) {
             this._rd.type = this.shape;   // "rect" | "circle" | "polygon" etc
-            this._rd.x = t.position.x;
-            this._rd.y = t.position.y;
-            this._rd.z = t.position.z ?? 0;
-            this._rd.rot = t.rotation.z;
-            this._rd.scaleX = t.scale.x;
-            this._rd.scaleY = t.scale.y;
+            // this._rd.x = t.position.x;
+            // this._rd.y = t.position.y;
+            // this._rd.z = t.position.z ?? 0;
+            // this._rd.rot = t.rotation.z;
+            // this._rd.scaleX = t.scale.x;
+            // this._rd.scaleY = t.scale.y;
+
+            this._rd.x = t.worldPosition.x;
+            this._rd.y = t.worldPosition.y;
+            this._rd.z = t.worldPosition.z ?? 0;
+            this._rd.rot = t.worldRotation.z;
+            this._rd.scaleX = t.worldScale.x;
+            this._rd.scaleY = t.worldScale.y;
+
             this._rd.flipX = this.flipX;
             this._rd.flipY = this.flipY;
             this._rd.width = this.width;

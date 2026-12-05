@@ -2,6 +2,7 @@ import { Game } from "../../src/index.js";
 import { MenuScene } from "./scenes/MenuScene.js";
 import { Level1 } from "./scenes/Level1.js";
 import { Level2 } from "./scenes/Level2.js";
+import { Level3 } from "./scenes/Level3.js";
 import { BenchmarkScene } from "./scenes/BenchmarkScene.js";
 import { Input } from "../../src/index.js";
 import { KeyCode } from "../../src/index.js";
@@ -20,10 +21,12 @@ class MyGame extends Game {
     this.sceneManager.addScene(new MenuScene("Menu"));
     this.sceneManager.addScene(new Level1("Level1"));
     this.sceneManager.addScene(new Level2("Level2"));
+    this.sceneManager.addScene(new Level3("Level3"));
     this.sceneManager.addScene(new BenchmarkScene("Benchmark"));
 
     // this.sceneManager.startScene("Level1");
-    this.sceneManager.startScene("Level2");
+    // this.sceneManager.startScene("Level2");
+    this.sceneManager.startScene("Level3");
     // this.sceneManager.startScene("Benchmark");
     // this.sceneManager.startScene("Menu");
 
