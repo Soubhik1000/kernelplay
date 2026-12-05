@@ -10,7 +10,8 @@ import { Rigidbody2DComponent, RigidbodyComponent } from "../../../src/index.js"
 
 import { SpriteComponent } from "../../../src/index.js";
 import { AnimatorComponent, AnimationClip, AnimatorController } from "../../../src/index.js";
-import { AudioSource } from "../../../src/index.js";
+import { AudioSource, Mouse, MouseButton } from "../../../src/index.js";
+import { Bullet } from "./Bullet.js";
 
 
 const idleClip = new AnimationClip({
@@ -251,6 +252,65 @@ class PlayerController extends ScriptComponent {
       this.audio.playLoop('run', { volume: 0.5 });
     } else {
       this.audio.stopLoop('run');
+    }
+
+    if (Mouse.wasPressed(MouseButton.Left)) {
+      // Convert mouse to world coordinates
+      const worldPos = this.primarycamera.screenToWorld(Mouse.x, Mouse.y);
+      // console.log("Mouse in world:", worldPos, "Mouse:", Mouse.x, Mouse.y);
+
+      // const hit = this.entity.scene.raycast(Mouse.x, Mouse.y);
+
+      // const hit = this.raycast(Mouse.x, Mouse.y);
+      const hit = this.raycast(worldPos.x, worldPos.y);
+
+      // const hit = this.entity.scene.pick(Mouse.x, Mouse.y);
+
+      // const hit = this.pick(Mouse.x, Mouse.y);
+      console.log(hit);
+
+      if (hit) {
+        console.log("Clicked:", hit.entity.name);
+        // console.log("Clicked:", hit.name, hit.tag);
+      }
+
+      // const mask = Layers.Player | Layers.Ground;
+
+      // const hit = this.entity.scene.raycast(Mouse.x, Mouse.y, {
+      //     layerMask: Layers.Player
+      // });
+
+      // const hit = this.entity.scene.raycast(Mouse.x, Mouse.y, {
+      //     layerMask: mask
+      // });
+
+      // console.log("Hit (Player layer only):", hit?.entity?.name);
+    }
+
+    if (Keyboard.wasPressed(KeyCode.M)) {
+      // this.entity.scene.spawn(Bullet, transform.position.x+10, transform.position.y);
+      const muzzle = this.entity.findChild("Muzzle");
+      // const muzzlePosition = muzzle.getComponent("transform");
+      const muzzlePosition = muzzle.getComponent("transform").getWorldPosition();
+      // console.log(muzzlePosition);
+      
+      // this.instantiate(Bullet, transform.position.x, transform.position.y, true);
+      // this.instantiate(Bullet, muzzlePosition.position.x, muzzlePosition.position.y, true);
+      // this.instantiate(Bullet, muzzlePosition.worldPosition.x, muzzlePosition.worldPosition.y, true);
+      this.instantiate(Bullet, muzzlePosition.x, muzzlePosition.y, true);
+    }
+
+    if (Keyboard.wasPressed(KeyCode.L)) {
+      // let entity = this.entity.findChild("Gun",true);
+      let entity = this.entity.findChild("Muzzle");
+      const everything = this.entity.getDescendants();
+      console.log(entity);
+      console.log(everything);
+    }
+
+    if (Keyboard.wasPressed(KeyCode.P)) {
+      console.log(this.entity.removeChild(this.entity.findChild("Gun")));
+      // console.log(this.entity.detachChildren());
     }
   }
 }
