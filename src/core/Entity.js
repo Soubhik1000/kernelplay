@@ -131,8 +131,15 @@ export class Entity {
    * Returns true on success, false if the request was refused.
    */
   setParent(parent, keepWorld = true) {
+    // undefined almost always means a bug (e.g. a factory that returned nothing),
+    // so refuse loudly instead of silently un-parenting. Use null to un-parent.
+    if (parent === undefined) {
+      console.warn(`Entity "${this.name}": setParent(undefined) — pass an entity, a numeric id, or null to un-parent`);
+      return false;
+    }
+
     let next = null;
-    if (parent !== null && parent !== undefined) {
+    if (parent !== null) {
       next = this._resolveEntity(parent);
       if (!next) {
         console.warn(`Entity "${this.name}": setParent target not found`, parent);

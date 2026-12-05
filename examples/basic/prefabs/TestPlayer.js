@@ -14,6 +14,7 @@ export function TestPlayer(x = 100, y = 100) {
     const player = new Entity("Player", "player");
     player.layer = Layers.Player;
     player.zIndex = -10;
+    // player.id = 100;
 
     // player.addComponent("position", new PositionComponent(x, y));
     player.addComponent("transform", new TransformComponent({
@@ -71,22 +72,22 @@ class PlayerScript extends ScriptComponent {
 
         Input.TOUCH_SENSITIVITY = 1;
 
-        if (Keyboard.isPressed(KeyCode.W) || Keyboard.isPressed(KeyCode.ArrowUp)) {
-            // this.transform.position.y -= this.speed;
-            this.transform.position.y -= this.speed * dt;
-        }
-        if (Keyboard.isPressed(KeyCode.S) || Keyboard.isPressed(KeyCode.ArrowDown)) {
-            // this.transform.position.y += this.speed;
-            this.transform.position.y += this.speed * dt;
-        }
-        if (Keyboard.isPressed(KeyCode.A) || Keyboard.isPressed(KeyCode.ArrowLeft)) {
-            // this.transform.position.x -= this.speed;
-            this.transform.position.x -= this.speed * dt;
-        }
-        if (Keyboard.isPressed(KeyCode.D) || Keyboard.isPressed(KeyCode.ArrowRight)) {
-            // this.transform.position.x += this.speed;
-            this.transform.position.x += this.speed * dt;
-        }
+        // if (Keyboard.isPressed(KeyCode.W) || Keyboard.isPressed(KeyCode.ArrowUp)) {
+        //     // this.transform.position.y -= this.speed;
+        //     this.transform.position.y -= this.speed * dt;
+        // }
+        // if (Keyboard.isPressed(KeyCode.S) || Keyboard.isPressed(KeyCode.ArrowDown)) {
+        //     // this.transform.position.y += this.speed;
+        //     this.transform.position.y += this.speed * dt;
+        // }
+        // if (Keyboard.isPressed(KeyCode.A) || Keyboard.isPressed(KeyCode.ArrowLeft)) {
+        //     // this.transform.position.x -= this.speed;
+        //     this.transform.position.x -= this.speed * dt;
+        // }
+        // if (Keyboard.isPressed(KeyCode.D) || Keyboard.isPressed(KeyCode.ArrowRight)) {
+        //     // this.transform.position.x += this.speed;
+        //     this.transform.position.x += this.speed * dt;
+        // }
 
         // if (Keyboard.isPressed(KeyCode.ArrowRight)) this.rb.addForce(800, 0);
         // if (Keyboard.isPressed(KeyCode.ArrowLeft)) this.rb.addForce(-800, 0);
@@ -95,10 +96,13 @@ class PlayerScript extends ScriptComponent {
 
         const touch = Touch.getAxis();
         // console.log(touch);
-        // if (Keyboard.isPressed(KeyCode.ArrowRight) || touch.x > 0.1)  this.rb.addForce(800 * (touch.x > 0.1 ? touch.x : 1), 0);
-        // if (Keyboard.isPressed(KeyCode.ArrowLeft)  || touch.x < -0.1) this.rb.addForce(-800 * (touch.x < -0.1 ? Math.abs(touch.x) : 1), 0);
-        // if (Keyboard.isPressed(KeyCode.ArrowDown)  || touch.y > 0.1)  this.rb.addForce(0, 800 * (touch.y > 0.1 ? touch.y : 1));
-        // if (Keyboard.isPressed(KeyCode.ArrowUp)    || touch.y < -0.1) this.rb.addForce(0, -800 * (touch.y < -0.1 ? Math.abs(touch.y) : 1));
+        if (Keyboard.isPressed(KeyCode.ArrowRight) || touch.x > 0.1)  this.rb.addForce(800 * (touch.x > 0.1 ? touch.x : 1), 0);
+        if (Keyboard.isPressed(KeyCode.ArrowLeft)  || touch.x < -0.1) this.rb.addForce(-800 * (touch.x < -0.1 ? Math.abs(touch.x) : 1), 0);
+        if (Keyboard.isPressed(KeyCode.ArrowDown)  || touch.y > 0.1)  this.rb.addForce(0, 800 * (touch.y > 0.1 ? touch.y : 1));
+        if (Keyboard.isPressed(KeyCode.ArrowUp)    || touch.y < -0.1) this.rb.addForce(0, -800 * (touch.y < -0.1 ? Math.abs(touch.y) : 1));
+
+        if (Keyboard.isPressed("q")) this.transform.rotation.z -= 2 * dt;
+        if (Keyboard.isPressed("e")) this.transform.rotation.z += 2 * dt;
 
         // const touch = Touch.getAxis();
         // const TOUCH_SENSITIVITY = 0.5;

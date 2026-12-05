@@ -22,15 +22,32 @@ export class Level2 extends Scene {
 
     let t = false;
     this.addEntity(camera);
-    this.addEntity(new TestPlayer());
+    let player = new TestPlayer()
+    this.addEntity(player);
+    // this.spawn(TestPlayer)
+
+    // const player = TestPlayer();
+    // const player = this.findByTag("player");
+    // const player = 2;
+
+    console.log(player);
+    let wall = new Wall(100, 100, true)
+    // let wall = new Wall(10, 10, t)
+    // wall.setParent(player, false);
+    
+    let wall1 = new Wall(300, 100, true)
+    wall1.setParent(wall, false);
+    
+    this.addEntity(wall);
+    this.addEntity(wall1);
+
+    wall.setParent(2, false);
+
     this.addEntity(new Wall(100, 200, t));
     this.addEntity(new Wall(400, 200, t));
     this.addEntity(new Wall(300, 400, t));
 
-    let wall = new Wall(200, 300, t)
-    this.addEntity(wall);
-    // wall.setParent(TestPlayer());
-
+    
 
     const label = this.game.ui.add(new UIText({
       text: "Score: 0", anchor: "topLeft", offset: { x: 20, y: 20 },

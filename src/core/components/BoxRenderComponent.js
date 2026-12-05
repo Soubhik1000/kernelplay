@@ -27,11 +27,19 @@ export class BoxRenderComponent extends Component {
 
     // 🔥 Only recalculate if dirty
     if (t._dirty || this._dirty) {
-      const w = this.width * t.scale.x;
-      const h = this.height * t.scale.y;
+      // const w = this.width * t.scale.x;
+      // const h = this.height * t.scale.y;
 
-      this._cachedBounds.x = t.position.x - w * 0.5;
-      this._cachedBounds.y = t.position.y - h * 0.5;
+      const wp = t.worldPosition, ws = t.worldScale;
+      const w = this.width  * Math.abs(ws.x);
+      const h = this.height * Math.abs(ws.y);
+
+      // this._cachedBounds.x = t.position.x - w * 0.5;
+      // this._cachedBounds.y = t.position.y - h * 0.5;
+
+      this._cachedBounds.x = wp.x - w * 0.5;
+      this._cachedBounds.y = wp.y - h * 0.5;
+
       this._cachedBounds.width = w;
       this._cachedBounds.height = h;
     }
@@ -60,11 +68,16 @@ export class BoxRenderComponent extends Component {
     if (t._dirty || this._dirty) {
       const data = this._renderData;
 
-      data.x = t.position.x;
-      data.y = t.position.y;
-      data.rot = t.rotation.z;
-      data.scaleX = t.scale.x;
-      data.scaleY = t.scale.y;
+      const wp = t.worldPosition, wr = t.worldRotation, ws = t.worldScale;
+      data.x = wp.x;  data.y = wp.y;  data.rot = wr.z;
+      data.scaleX = ws.x; data.scaleY = ws.y;
+
+      // data.x = t.position.x;
+      // data.y = t.position.y;
+      // data.rot = t.rotation.z;
+
+      // data.scaleX = t.scale.x;
+      // data.scaleY = t.scale.y;
 
       data.width = this.width;
       data.height = this.height;
