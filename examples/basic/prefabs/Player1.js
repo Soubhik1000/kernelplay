@@ -270,7 +270,8 @@ class PlayerController extends ScriptComponent {
       console.log(hit);
 
       if (hit) {
-        console.log("Clicked:", hit.entity.name);
+        // console.log("Clicked:", hit.entity.name);
+        console.log("Clicked:", hit.entity);
         // console.log("Clicked:", hit.name, hit.tag);
       }
 
@@ -309,8 +310,24 @@ class PlayerController extends ScriptComponent {
     }
 
     if (Keyboard.wasPressed(KeyCode.P)) {
-      console.log(this.entity.removeChild(this.entity.findChild("Gun")));
+      // console.log(this.entity.removeChild(this.entity.findChild("Gun")));
+      console.log(this.entity.removeChild(this.entity.findChild("Wall")));
       // console.log(this.entity.detachChildren());
     }
+
+    if (Keyboard.wasPressed(KeyCode.X)) {
+      this.entity.destroy();
+    }
+
+  }
+
+  onTriggerEnter(other){
+
+    // console.log(Keyboard.isPressed(KeyCode.O));
+    if(Keyboard.isPressed(KeyCode.O)){
+      this.entity.addChild(other, true);
+      console.log("done");
+    }
+
   }
 }
