@@ -108,6 +108,8 @@ export function Player(x = 100, y = 100) {
     scale: { x: 1.4, y: 1.4 }
   }));
 
+  player.addComponent("collider", new ColliderComponent({ width: 20, height: 45 }));
+
   player.addComponent("rigidbody", new RigidbodyComponent({
     mass: 1,
     gravityScale: 1,
@@ -116,7 +118,7 @@ export function Player(x = 100, y = 100) {
   }));
 
   // player.addComponent("velocity", new VelocityComponent());
-  player.addComponent("collider", new ColliderComponent({ width: 20, height: 45 }));
+  // player.addComponent("collider", new ColliderComponent({ width: 20, height: 45 }));
 
   // player.addComponent("renderer", new BoxRenderComponent({color:"#FF0000", zIndex:-10}));
   // player.addComponent("renderer", new WebGLBoxRender2D({color:"#FF0000"}));

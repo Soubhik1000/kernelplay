@@ -375,7 +375,8 @@ export class PlayerController extends ScriptComponent {
             // this.game.setTimeScale(0.25);
             // this.entity.scene.game.setTimeScale(0.25);
             console.log(this.game.loop.timeScale);
-            // this.game.setTimeScale(0.25);
+            this.game.setTimeScale(0.25);
+            // this.game.setTimeScale(0.05);
             // rb.ignoreTimeScale = true;
             // rb.setIgnoreTimeScale(true);
             // console.log(rb.ignoreTimeScale);
@@ -383,7 +384,7 @@ export class PlayerController extends ScriptComponent {
             // this.entity.scene.game.physics.ignoreTimeScale = false;
 
             // this.game.setTimeScale(0);
-            this.game.setTimeScale(2);
+            // this.game.setTimeScale(2);
 
         }
 

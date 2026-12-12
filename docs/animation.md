@@ -45,7 +45,7 @@ A pure data object describing a single animation. Has no logic of its own.
 ### Constructor
 
 ```javascript
-import { AnimationClip } from "./components/AnimationClip.js";
+import { AnimationClip } from "kernelplay-js";
 
 const clip = new AnimationClip({
   name:        "walk",     // string — clip identifier
@@ -132,7 +132,7 @@ The state machine. Holds states, transitions, and parameters. No entity needed �
 ### Constructor
 
 ```javascript
-import { AnimatorController } from "./components/AnimatorController.js";
+import { AnimatorController } from "kernelplay-js";
 
 const controller = new AnimatorController();
 ```
@@ -219,7 +219,7 @@ The runtime component. Attach it to an entity. It updates every frame, evaluates
 ### Constructor
 
 ```javascript
-import { AnimatorComponent } from "./components/AnimatorComponent.js";
+import { AnimatorComponent } from "kernelplay-js";
 
 entity.addComponent("animator", new AnimatorComponent({
   controller:       myController,  // AnimatorController instance
@@ -550,10 +550,10 @@ No transitions are added in this mode — you call `play()` yourself.
 ## Full Example — Platformer Player
 
 ```javascript
-import { AnimationClip }      from "./components/AnimationClip.js";
-import { AnimatorController } from "./components/AnimatorController.js";
-import { AnimatorComponent }  from "./components/AnimatorComponent.js";
-import { ScriptComponent }    from "./core/ScriptComponent.js";
+import { AnimationClip }      from "kernelplay-js";
+import { AnimatorController } from "kernelplay-js";
+import { AnimatorComponent }  from "kernelplay-js";
+import { ScriptComponent }    from "kernelplay-js";
 
 export class PlayerScript extends ScriptComponent {
   onAttach() {

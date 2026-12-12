@@ -9,6 +9,7 @@ import { KeyCode } from "../../src/index.js";
 import { GamepadButton } from "../../src/index.js";
 import { DebugOverlay } from "../../src/core/DebugOverlay.js";
 import { Physics3D } from "../../src/index.js";
+import { Physics2DSolver } from "../../src/core/physics/Physics2DSolver.js";
 
 // import { WebGL2DRenderer } from "../../src/index.js";
 // import { ThreeRenderer } from "../../src/index.js";
@@ -24,9 +25,9 @@ class MyGame extends Game {
     this.sceneManager.addScene(new Level3("Level3"));
     this.sceneManager.addScene(new BenchmarkScene("Benchmark"));
 
-    // this.sceneManager.startScene("Level1");
+    this.sceneManager.startScene("Level1");
     // this.sceneManager.startScene("Level2");
-    this.sceneManager.startScene("Level3");
+    // this.sceneManager.startScene("Level3");
     // this.sceneManager.startScene("Benchmark");
     // this.sceneManager.startScene("Menu");
 
@@ -46,13 +47,14 @@ const game = new MyGame({
   // renderer: new WebGL2DRenderer(),
   // renderer: new ThreeRenderer(),
   // physics: new Physics3D,
+  physics: new Physics2DSolver,
   width: 800,
   height: 600,
   fps: 60,
   // calcRate: 60,
   fixedRate: 60,
   backgroundColor: "#eeeeee",
-  debugPhysics: false,
+  debugPhysics: true,
   debugCameras: false,
   debugBounds: false,
   inputConfig: './input.config.json',

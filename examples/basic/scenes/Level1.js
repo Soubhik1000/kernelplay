@@ -4,7 +4,7 @@ import { Wall } from "../prefabs/Wall.js";
 import { Grass } from "../prefabs/Grass.js";
 import { Shape } from "../prefabs/Shape.js";
 import { uiRef } from "../../../src/index.js";
-import { CameraComponent, Entity, TransformComponent, FPSCounterComponent, ScriptComponent } from "../../../src/index.js";
+import { CameraComponent, Entity, TransformComponent, FPSCounterComponent, ScriptComponent, ShapeRenderer, ColliderComponent, RigidbodyComponent } from "../../../src/index.js";
 // import { Cube } from "../prefabs/Cube.js";
 // import { Cube1 } from "../prefabs/Cube1.js";
 // import { Bullet } from "../prefabs/Bullet.js";
@@ -79,7 +79,7 @@ export class Level1 extends Scene {
     // this.addEntity(new Bullet(100, 150));
     this.addEntity(camera);
     this.addEntity(camera2);
-    this.addEntity(player);
+    // this.addEntity(player);
 
     this.spawn(Shape, 400, 100)
 
@@ -87,6 +87,36 @@ export class Level1 extends Scene {
     this.addEntity(new Wall(300, 100, true));
     this.addEntity(new Wall(200, 100));
     this.addEntity(wall);
+    // this.addEntity(player);
+
+    const ball = new Entity("Ball");
+    ball.addComponent("transform", new TransformComponent({
+        position: { x: 300, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 }
+    }));
+    // ball.addComponent("renderer", new BoxRenderComponent({color:"#000000"}));
+    ball.addComponent("collider", new ColliderComponent());
+
+    ball.addComponent("rigidbody", new RigidbodyComponent({
+      mass: 1,
+      gravityScale: 1,
+      drag: 1,
+      // isKinematic: true
+      // useGravity: false
+    }));
+
+    ball.addComponent("renderer", new ShapeRenderer({
+        shape: "circle",
+        radius: 20,
+        color: "#2244aa",
+        filled: true,
+        strokeColor: 0xffffff,
+        strokeWidth: 2,
+    }));
+    this.addEntity(ball);
+    this.addEntity(player);
+
+
     // this.addEntity(new Grass(400, 400));
 
     // Three
