@@ -3,13 +3,17 @@ import { MenuScene } from "./scenes/MenuScene.js";
 import { Level1 } from "./scenes/Level1.js";
 import { Level2 } from "./scenes/Level2.js";
 import { Level3 } from "./scenes/Level3.js";
+import { Level4 } from "./scenes/Level4.js";
 import { BenchmarkScene } from "./scenes/BenchmarkScene.js";
 import { Input } from "../../src/index.js";
 import { KeyCode } from "../../src/index.js";
 import { GamepadButton } from "../../src/index.js";
 import { DebugOverlay } from "../../src/core/DebugOverlay.js";
 import { Physics3D } from "../../src/index.js";
+
 import { Physics2DSolver } from "../../src/core/physics/Physics2DSolver.js";
+import { Physics2DRigid } from "../../src/core/physics/Physics2DRigid.js";
+import { Physics2DOBB } from "../../src/core/physics/Physics2DOBB.js";
 
 // import { WebGL2DRenderer } from "../../src/index.js";
 // import { ThreeRenderer } from "../../src/index.js";
@@ -23,12 +27,14 @@ class MyGame extends Game {
     this.sceneManager.addScene(new Level1("Level1"));
     this.sceneManager.addScene(new Level2("Level2"));
     this.sceneManager.addScene(new Level3("Level3"));
+    this.sceneManager.addScene(new Level4("Level4"));
     this.sceneManager.addScene(new BenchmarkScene("Benchmark"));
 
-    this.sceneManager.startScene("Level1");
+    // this.sceneManager.startScene("Level1");
     // this.sceneManager.startScene("Level2");
     // this.sceneManager.startScene("Level3");
-    // this.sceneManager.startScene("Benchmark");
+    // this.sceneManager.startScene("Level4");
+    this.sceneManager.startScene("Benchmark");
     // this.sceneManager.startScene("Menu");
 
   }
@@ -47,14 +53,16 @@ const game = new MyGame({
   // renderer: new WebGL2DRenderer(),
   // renderer: new ThreeRenderer(),
   // physics: new Physics3D,
-  physics: new Physics2DSolver,
+  // physics: new Physics2DSolver,
+  // physics: new Physics2DRigid,
+  // physics: new Physics2DOBB,
   width: 800,
   height: 600,
   fps: 60,
   // calcRate: 60,
   fixedRate: 60,
   backgroundColor: "#eeeeee",
-  debugPhysics: true,
+  // debugPhysics: true,
   debugCameras: false,
   debugBounds: false,
   inputConfig: './input.config.json',

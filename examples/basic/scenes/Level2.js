@@ -36,12 +36,12 @@ export class Level2 extends Scene {
     // wall.setParent(player, false);
     
     let wall1 = new Wall(300, 100, true)
-    wall1.setParent(wall, false);
+    // wall1.setParent(wall, false);
     
-    this.addEntity(wall);
-    this.addEntity(wall1);
+    // this.addEntity(wall);
+    // this.addEntity(wall1);
 
-    wall.setParent(2, false);
+    // wall.setParent(2, false);
 
     this.addEntity(new Wall(100, 200, t));
     this.addEntity(new Wall(400, 200, t));
