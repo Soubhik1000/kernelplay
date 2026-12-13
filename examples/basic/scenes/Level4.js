@@ -43,6 +43,7 @@ export class Level4 extends Scene {
             // freezeRotation: true,
             // collisionDetection: "discrete",
             collisionDetection: "continuous",
+            // centerOfMass: { x: 100, y: 0 },
         }));
         player.addComponent("script", new PlayerScript());
 
@@ -92,14 +93,21 @@ export class Level4 extends Scene {
 class PlayerScript extends ScriptComponent {
     onStart(){
         this.rb = this.entity.getComponent("rigidbody");
+        this.transform = this.entity.getComponent("transform");
     }
 
-    update(){
+    update(dt){
         
         if (Keyboard.isPressed(KeyCode.ArrowRight)) this.rb.addForce(800, 0);
         if (Keyboard.isPressed(KeyCode.ArrowLeft)) this.rb.addForce(-800, 0);
         if (Keyboard.isPressed(KeyCode.ArrowDown)) this.rb.addForce(0, 800);
         if (Keyboard.isPressed(KeyCode.ArrowUp)) this.rb.addForce(0, -800);
+
+        // if (Keyboard.isPressed("q")) this.transform.rotation.z -= 2 * dt;
+        // if (Keyboard.isPressed("e")) this.transform.rotation.z += 2 * dt;
+
+        if (Keyboard.isPressed("q")) this.rb.addTorque(-800);
+        if (Keyboard.isPressed("e")) this.rb.addTorque(800);
 
     }
 }

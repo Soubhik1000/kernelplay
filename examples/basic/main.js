@@ -33,8 +33,8 @@ class MyGame extends Game {
     // this.sceneManager.startScene("Level1");
     // this.sceneManager.startScene("Level2");
     // this.sceneManager.startScene("Level3");
-    // this.sceneManager.startScene("Level4");
-    this.sceneManager.startScene("Benchmark");
+    this.sceneManager.startScene("Level4");
+    // this.sceneManager.startScene("Benchmark");
     // this.sceneManager.startScene("Menu");
 
   }
@@ -55,16 +55,16 @@ const game = new MyGame({
   // physics: new Physics3D,
   // physics: new Physics2DSolver,
   // physics: new Physics2DRigid,
-  // physics: new Physics2DOBB,
+  physics: new Physics2DOBB,
   width: 800,
   height: 600,
   fps: 60,
   // calcRate: 60,
   fixedRate: 60,
   backgroundColor: "#eeeeee",
-  // debugPhysics: true,
+  debugPhysics: true,
   debugCameras: false,
-  debugBounds: false,
+  debugBounds: true,
   inputConfig: './input.config.json',
   debugConfig: './debug.config.json',
   container: "#game-container",

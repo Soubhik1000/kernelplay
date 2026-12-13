@@ -18,12 +18,14 @@ export class Physics2DRigid extends PhysicsEngine {
     constructor() {
         super();
         this._grid = new Map();
+        this.usesOBB = false; // debug draw: are colliders rotated boxes in this engine?
         this._gridCellSize = 128;
 
         this.solverIterations = 3;
         this.skin = 0.0001;
         this.restitutionThreshold = 100; // px/s — slower impacts never bounce (stops jitter)
         this.maxSweepIterations = 4;     // slide steps per continuous body
+        this.contactGap = 1;             // px — closer than this to a movable body = "touching"
         this.defaultFriction = 0.4;
 
         this._items = [];
@@ -42,7 +44,7 @@ export class Physics2DRigid extends PhysicsEngine {
         // 1) forces → velocity, torque → angular velocity
         const bodies = [];
         for (const rb of scene._rigidbodies) {
-            rb._mx = 0; rb._my = 0; rb._dx = 0; rb._dy = 0;
+            rb._mx = 0; rb._my = 0; rb._dx = 0; rb._dy = 0; rb._moved = false;
             if (rb.angularVelocity === undefined) rb.angularVelocity = 0;
             if (rb.torque === undefined) rb.torque = 0;
 
@@ -99,6 +101,7 @@ export class Physics2DRigid extends PhysicsEngine {
                 b.rb._my = b.rb._dy;
                 this._translate(b.t, b.rb._dx, b.rb._dy);
             }
+            b.rb._moved = true; // from now on this body is where it will be this step
         }
 
         // 3) overlap resolution + impulses
@@ -189,11 +192,21 @@ export class Physics2DRigid extends PhysicsEngine {
                 if (O === A || O.e === A.e || O.c.isTrigger) continue;
 
                 const bb = O.c.bounds;
-                // relative motion: the other body also moves this step
-                const rx = remX - (O.rb?._dx || 0) * frac;
-                const ry = remY - (O.rb?._dy || 0) * frac;
+                // relative motion: a body that has NOT moved yet will still move this step.
+                // One that already moved is where it will end up, so it counts as still —
+                // subtracting its motion again was the cause of the push-jitter.
+                const pending = O.rb && !O.rb._moved;
+                const rx = remX - (pending ? O.rb._dx : 0) * frac;
+                const ry = remY - (pending ? O.rb._dy : 0) * frac;
                 const hit = this._toi(ba, bb, rx, ry);
-                if (hit && (!best || hit.t < best.t)) best = { ...hit, O };
+                if (!hit) continue;
+
+                // Already touching another MOVABLE body (pushing a box): don't stop dead
+                // against it — the overlap pass shares the push by mass. Only a real
+                // future impact (a gap that closes this step) is swept.
+                if (O.dynamic && hit.t * Math.hypot(rx, ry) < this.contactGap) continue;
+
+                if (!best || hit.t < best.t) best = { ...hit, O };
             }
 
             if (!best) {

@@ -28,6 +28,7 @@ export class Physics2DOBB extends PhysicsEngine {
     constructor() {
         super();
         this._grid = new Map();
+        this.usesOBB = true; // debug draw: are colliders rotated boxes in this engine?
         this._gridCellSize = 128;
 
         this.solverIterations = 10;
