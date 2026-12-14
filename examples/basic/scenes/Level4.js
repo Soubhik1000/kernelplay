@@ -6,6 +6,7 @@ import { KeyCode, Keyboard, Touch } from "../../../src/index.js";
 
 import { RigidbodyPlusComponent } from "../../../src/core/physics/RigidbodyPlusComponent.js";
 import { ColliderPlusComponent } from "../../../src/core/components/ColliderPlusComponent.js";
+import { ShapeColliderComponent } from "../../../src/core/components/ShapeColliderComponent.js";
 
 export class Level4 extends Scene {
     init() {
@@ -30,10 +31,18 @@ export class Level4 extends Scene {
             scale: { x: 1, y: 1, z: 1 }
         }));
         player.addComponent("renderer", new BoxRenderComponent({ color: "#ff0000" }));
-        player.addComponent("collider", new ColliderPlusComponent({
+        // player.addComponent("collider", new ColliderPlusComponent({
+        //     friction: 0.4,
+        //     bounciness: 0,
+        // }));
+
+        player.addComponent("collider", new ShapeColliderComponent({
+            type: "circle",
+            // height: 60,
             friction: 0.4,
             bounciness: 0,
         }));
+
         player.addComponent("rigidbody", new RigidbodyPlusComponent({
             mass: 1,
             // gravityScale: 1,

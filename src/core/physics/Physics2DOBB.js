@@ -1,4 +1,5 @@
 import { PhysicsEngine } from "./PhysicsEngine.js";
+import { collide, makeWorldShape, updateWorldShape } from "./ShapeCollision2D.js";
 
 /**
  * Physics2DOBB — version 2: oriented boxes + full rigid-body dynamics.
@@ -19,6 +20,10 @@ import { PhysicsEngine } from "./PhysicsEngine.js";
  *  - Kinematic and mass-0 bodies are immovable; move them from scripts.
  *  - Use `freezeRotation: true` on a platformer player or it will tip over.
  *  - Positions are written back to the transform once per step.
+ *
+ * Shapes: ShapeColliderComponent adds circle / capsule / polygon (convex or concave) /
+ * edge colliders. Plain boxes (ColliderPlusComponent, or ShapeCollider "box") keep the
+ * fast box-vs-box path. Everything else goes through ShapeCollision2D.
  */
 
 const REL_TOL = 0.95;
@@ -45,6 +50,8 @@ export class Physics2DOBB extends PhysicsEngine {
         this._touched = new Map();
         this._stamp = 0;
         this._m = { nx: 0, ny: 0, pts: [] }; // manifold scratch
+        this._m2 = { nx: 0, ny: 0, pts: [] };
+        this._rs = 0; // bumped every sub-step (lazy per-item caches)
     }
 
     init(scene) {}
@@ -88,6 +95,9 @@ export class Physics2DOBB extends PhysicsEngine {
         const t = rb.entity?.getComponent("transform");
         if (!col || !t) return 1 / Math.max(rb.inertia || 1, 1e-6);
         const ws = t.worldScale ?? { x: 1, y: 1 };
+        const sd = col.getShapeData ? col.getShapeData(Math.abs(ws.x), Math.abs(ws.y)) : null;
+        if (sd && !sd.fast) return 1 / this._inertiaShape(rb, sd);
+        if (sd) return 1 / this._inertia(rb, sd.hx * 2, sd.hy * 2);
         return 1 / this._inertia(rb, col.width * Math.abs(ws.x), col.height * Math.abs(ws.y));
     }
 
@@ -96,6 +106,17 @@ export class Physics2DOBB extends PhysicsEngine {
         const c = rb.centerOfMass ?? { x: 0, y: 0 };
         // box about its centre + parallel-axis term for an off-centre centre of mass
         return Math.max((rb.mass * (w * w + h * h)) / 12 + rb.mass * (c.x * c.x + c.y * c.y), 1e-6);
+    }
+
+    /** Moment of inertia for a ShapeCollider: circle exact, everything else from its bounding box. */
+    _inertiaShape(rb, sd) {
+        if (typeof rb.inertia === "number" && rb.inertia > 0) return rb.inertia;
+        const base = sd.type === "circle"
+            ? (sd.radius * sd.radius) / 2
+            : (sd.size.w * sd.size.w + sd.size.h * sd.size.h) / 12;
+        const c = rb.centerOfMass ?? { x: 0, y: 0 };
+        const dx = c.x - sd.centroid.x, dy = c.y - sd.centroid.y; // parallel-axis term
+        return Math.max(rb.mass * (base + dx * dx + dy * dy), 1e-6);
     }
 
     // ───────────────────────── step ─────────────────────────
@@ -155,8 +176,19 @@ export class Physics2DOBB extends PhysicsEngine {
             const wp = t.worldPosition ?? t.position;
             const ws = t.worldScale ?? t.scale ?? { x: 1, y: 1 };
             const ang = t.worldRotation?.z ?? t.rotation?.z ?? 0;
-            const hx = (c.width * Math.abs(ws.x)) / 2;
-            const hy = (c.height * Math.abs(ws.y)) / 2;
+
+            // ShapeCollider → shape data; plain colliders → a box
+            const sd = c.getShapeData ? c.getShapeData(Math.abs(ws.x), Math.abs(ws.y)) : null;
+            const general = !!sd && !sd.fast;
+            let hx, hy;
+            if (!sd) { hx = (c.width * Math.abs(ws.x)) / 2; hy = (c.height * Math.abs(ws.y)) / 2; }
+            else if (sd.fast) { hx = sd.hx; hy = sd.hy; }
+            else { hx = (sd.maxX - sd.minX) / 2; hy = (sd.maxY - sd.minY) / 2; }
+
+            if (general && c._wsFor !== sd) {
+                c._ws = sd.shapes.map(makeWorldShape); // cached on the collider, rebuilt only if the shape changed
+                c._wsFor = sd;
+            }
 
             const com = rb?.centerOfMass ?? { x: 0, y: 0 };
             const cs = Math.cos(ang), sn = Math.sin(ang);
@@ -167,6 +199,10 @@ export class Physics2DOBB extends PhysicsEngine {
                 fric: c.friction ?? this.defaultFriction,
                 bounce: c.bounciness ?? 0,
                 hx, hy,
+                kind: general ? "shapes" : "box",
+                local: general ? sd.shapes : null,
+                ws: general ? c._ws : null,
+                boxWs: null, boxStamp: -1,
                 comx: com.x, comy: com.y,
                 // body state (px,py = CENTRE OF MASS)
                 px: wp.x + cs * com.x - sn * com.y,
@@ -191,7 +227,7 @@ export class Physics2DOBB extends PhysicsEngine {
                     it.invI = 0;
                     it.w = 0;
                 } else {
-                    it.invI = 1 / this._inertia(rb, hx * 2, hy * 2);
+                    it.invI = 1 / (general ? this._inertiaShape(rb, sd) : this._inertia(rb, hx * 2, hy * 2));
                     it.w = rb.angularVelocity;
                 }
             }
@@ -225,6 +261,7 @@ export class Physics2DOBB extends PhysicsEngine {
         }
 
         // 2) geometry + broad phase
+        this._rs++;
         this._grid.clear();
         for (let i = 0; i < items.length; i++) {
             this._refresh(items[i]);
@@ -308,6 +345,22 @@ export class Physics2DOBB extends PhysicsEngine {
         // centre of the box = centre of mass minus the rotated offset
         it.cx = it.px - (c * it.comx - s * it.comy);
         it.cy = it.py - (s * it.comx + c * it.comy);
+
+        if (it.kind === "shapes") {
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (let i = 0; i < it.ws.length; i++) {
+                const w = it.ws[i];
+                updateWorldShape(w, it.local[i], it.cx, it.cy, c, s);
+                if (w.minX < minX) minX = w.minX;
+                if (w.minY < minY) minY = w.minY;
+                if (w.maxX > maxX) maxX = w.maxX;
+                if (w.maxY > maxY) maxY = w.maxY;
+            }
+            if (minX === Infinity) { minX = maxX = it.cx; minY = maxY = it.cy; }
+            it.minX = minX; it.minY = minY; it.maxX = maxX; it.maxY = maxY;
+            return;
+        }
+
         const ex = Math.abs(c) * it.hx + Math.abs(s) * it.hy;
         const ey = Math.abs(s) * it.hx + Math.abs(c) * it.hy;
         it.minX = it.cx - ex; it.maxX = it.cx + ex;
@@ -334,16 +387,18 @@ export class Physics2DOBB extends PhysicsEngine {
         // quick AABB reject
         if (A.maxX <= B.minX || B.maxX <= A.minX || A.maxY <= B.minY || B.maxY <= A.minY) return;
 
+        const general = A.kind !== "box" || B.kind !== "box";
         const trigger = A.trigger || B.trigger;
         const movable = A.dyn || B.dyn;
+
         if (!trigger && !movable) {
             // two things that can't move: events only
-            if (this._overlap(A, B)) this._record(A, B, false);
+            if (general ? this._overlapShapes(A, B) : this._overlap(A, B)) this._record(A, B, false);
             return;
         }
 
         if (trigger) {
-            if (this._overlap(A, B)) this._record(A, B, true);
+            if (general ? this._overlapShapes(A, B) : this._overlap(A, B)) this._record(A, B, true);
             return;
         }
 
@@ -352,11 +407,33 @@ export class Physics2DOBB extends PhysicsEngine {
         if (a.e.id > b.e.id) { a = B; b = A; }
 
         const m = this._m;
-        if (!this._manifold(a, b, m) || m.pts.length === 0) return;
 
-        this._record(a, b, false);
+        if (!general) {
+            if (!this._manifold(a, b, m) || m.pts.length === 0) return;
+            this._record(a, b, false);
+            this._feed(a, b, a.e.id + "|" + b.e.id, m);
+            return;
+        }
 
-        const key = a.e.id + "|" + b.e.id;
+        // shapes: every piece of A against every piece of B (one arbiter per pair of pieces)
+        const sa = this._shapesOf(a), sb = this._shapesOf(b);
+        let touched = false;
+
+        for (let i = 0; i < sa.length; i++) {
+            const SA = sa[i];
+            for (let j = 0; j < sb.length; j++) {
+                const SB = sb[j];
+                if (SA.maxX <= SB.minX || SB.maxX <= SA.minX || SA.maxY <= SB.minY || SB.maxY <= SA.minY) continue;
+                if (!collide(SA, SB, m)) continue;
+                touched = true;
+                this._feed(a, b, a.e.id + "|" + b.e.id + "|" + i + "|" + j, m);
+            }
+        }
+        if (touched) this._record(a, b, false);
+    }
+
+    /** Create / update the arbiter for one manifold (keeps impulses between frames = warm start). */
+    _feed(a, b, key, m) {
         let arb = this._arbiters.get(key);
         if (!arb) {
             arb = { a, b, contacts: [], nx: 0, ny: 0, fric: 0, e: 0, stamp: 0 };
@@ -386,6 +463,49 @@ export class Physics2DOBB extends PhysicsEngine {
         arb.fric = Math.sqrt(a.fric * b.fric);
         arb.e = Math.max(a.bounce, b.bounce);
         arb.stamp = this._stamp;
+    }
+
+    /** World-space pieces of an item. A plain box is turned into a 4-point polygon on demand. */
+    _shapesOf(it) {
+        if (it.kind === "shapes") return it.ws;
+
+        if (it.boxStamp !== this._rs) {
+            let w = it.boxWs;
+            if (!w) w = it.boxWs = [makeWorldShape({ t: 1, n: 4, r: 0 })];
+            const sh = w[0];
+            const hx = it.hx, hy = it.hy;
+            const lx = [-hx, hx, hx, -hx], ly = [-hy, -hy, hy, hy];
+            const lnx = [0, 1, 0, -1], lny = [-1, 0, 1, 0];
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (let i = 0; i < 4; i++) {
+                const x = it.cx + it.ax * lx[i] + it.bx * ly[i];
+                const y = it.cy + it.ay * lx[i] + it.by * ly[i];
+                sh.x[i] = x; sh.y[i] = y;
+                sh.nx[i] = it.ax * lnx[i] + it.bx * lny[i];
+                sh.ny[i] = it.ay * lnx[i] + it.by * lny[i];
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+            sh.minX = minX; sh.maxX = maxX; sh.minY = minY; sh.maxY = maxY;
+            it.boxStamp = this._rs;
+        }
+        return it.boxWs;
+    }
+
+    /** Boolean overlap for triggers / static pairs when a shape is involved. */
+    _overlapShapes(A, B) {
+        const sa = this._shapesOf(A), sb = this._shapesOf(B);
+        const m = this._m2;
+        for (let i = 0; i < sa.length; i++) {
+            for (let j = 0; j < sb.length; j++) {
+                const SA = sa[i], SB = sb[j];
+                if (SA.maxX <= SB.minX || SB.maxX <= SA.minX || SA.maxY <= SB.minY || SB.maxY <= SA.minY) continue;
+                if (collide(SA, SB, m)) return true;
+            }
+        }
+        return false;
     }
 
     _record(A, B, trigger) {

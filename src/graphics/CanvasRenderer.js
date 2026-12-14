@@ -191,119 +191,119 @@ export class CanvasRenderer extends Renderer {
     //     }
     // }
 
-    drawColliders(ctx, scene) {
-        // Rotated boxes only when the active engine really collides with rotated boxes
-        // (Physics2DOBB sets usesOBB = true). Old engines / old colliders stay axis-aligned.
-        const engineOBB = scene.game?.physics?.usesOBB;
+    // drawColliders(ctx, scene) {
+    //     // Rotated boxes only when the active engine really collides with rotated boxes
+    //     // (Physics2DOBB sets usesOBB = true). Old engines / old colliders stay axis-aligned.
+    //     const engineOBB = scene.game?.physics?.usesOBB;
 
-        for (const collider of scene._colliders) {
-            const t = collider.transform;
-            const angle = t?.worldRotation?.z ?? t?.rotation?.z ?? 0;
-            const isTrigger = collider.isTrigger;
+    //     for (const collider of scene._colliders) {
+    //         const t = collider.transform;
+    //         const angle = t?.worldRotation?.z ?? t?.rotation?.z ?? 0;
+    //         const isTrigger = collider.isTrigger;
 
-            // ── geometry: centre + size + box rotation ───────────────────────
-            const useOBB = engineOBB === true && typeof collider.getOBB === "function";
-            let cx, cy, w, h, boxAngle;
-            if (useOBB) {
-                const o = collider.getOBB();
-                cx = o.cx; cy = o.cy; w = o.hw * 2; h = o.hh * 2; boxAngle = o.angle;
-            } else {
-                const b = collider.bounds;
-                cx = b.x + b.width / 2; cy = b.y + b.height / 2;
-                w = b.width; h = b.height; boxAngle = 0;
-            }
+    //         // ── geometry: centre + size + box rotation ───────────────────────
+    //         const useOBB = engineOBB === true && typeof collider.getOBB === "function";
+    //         let cx, cy, w, h, boxAngle;
+    //         if (useOBB) {
+    //             const o = collider.getOBB();
+    //             cx = o.cx; cy = o.cy; w = o.hw * 2; h = o.hh * 2; boxAngle = o.angle;
+    //         } else {
+    //             const b = collider.bounds;
+    //             cx = b.x + b.width / 2; cy = b.y + b.height / 2;
+    //             w = b.width; h = b.height; boxAngle = 0;
+    //         }
 
-            ctx.save();
+    //         ctx.save();
 
-            // ── Collider rectangle (rotated about its centre) ────────────────
-            ctx.translate(cx, cy);
-            ctx.rotate(boxAngle);
+    //         // ── Collider rectangle (rotated about its centre) ────────────────
+    //         ctx.translate(cx, cy);
+    //         ctx.rotate(boxAngle);
 
-            ctx.strokeStyle = isTrigger ? "#FFD600" : "#00E676";
-            ctx.lineWidth = isTrigger ? 1.5 : 2;
-            ctx.setLineDash(isTrigger ? [5, 4] : []);
-            ctx.strokeRect(-w / 2, -h / 2, w, h);
-            ctx.setLineDash([]);
+    //         ctx.strokeStyle = isTrigger ? "#FFD600" : "#00E676";
+    //         ctx.lineWidth = isTrigger ? 1.5 : 2;
+    //         ctx.setLineDash(isTrigger ? [5, 4] : []);
+    //         ctx.strokeRect(-w / 2, -h / 2, w, h);
+    //         ctx.setLineDash([]);
 
-            // ── Anchor point — red crosshair (rotates with the box) ──────────
-            const anchor = collider.anchor ?? { x: 0.5, y: 0.5 };
-            const ax = (anchor.x - 0.5) * w;
-            const ay = (anchor.y - 0.5) * h;
-            const cross = 6;
+    //         // ── Anchor point — red crosshair (rotates with the box) ──────────
+    //         const anchor = collider.anchor ?? { x: 0.5, y: 0.5 };
+    //         const ax = (anchor.x - 0.5) * w;
+    //         const ay = (anchor.y - 0.5) * h;
+    //         const cross = 6;
 
-            ctx.strokeStyle = "#FF1744";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(ax - cross, ay); ctx.lineTo(ax + cross, ay);
-            ctx.moveTo(ax, ay - cross); ctx.lineTo(ax, ay + cross);
-            ctx.stroke();
+    //         ctx.strokeStyle = "#FF1744";
+    //         ctx.lineWidth = 1.5;
+    //         ctx.beginPath();
+    //         ctx.moveTo(ax - cross, ay); ctx.lineTo(ax + cross, ay);
+    //         ctx.moveTo(ax, ay - cross); ctx.lineTo(ax, ay + cross);
+    //         ctx.stroke();
 
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(ax, ay, 4, 0, Math.PI * 2);
-            ctx.stroke();
+    //         ctx.lineWidth = 1;
+    //         ctx.beginPath();
+    //         ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+    //         ctx.stroke();
 
-            // ── Center dot — cyan ────────────────────────────────────────────
-            ctx.fillStyle = "#00E5FF";
-            ctx.beginPath();
-            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-            ctx.fill();
+    //         // ── Center dot — cyan ────────────────────────────────────────────
+    //         ctx.fillStyle = "#00E5FF";
+    //         ctx.beginPath();
+    //         ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    //         ctx.fill();
 
-            // ── Center of mass — magenta (only when it is moved off-centre) ──
-            const rb = collider.entity?.getComponent("rigidbody") || collider.entity?.getComponent("rigidbody2d");
-            const com = rb?.centerOfMass;
-            if (useOBB && com && (com.x !== 0 || com.y !== 0)) {
-                ctx.strokeStyle = "#E040FB";
-                ctx.fillStyle = "#E040FB";
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.arc(com.x, com.y, 5, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(com.x, com.y, 1.8, 0, Math.PI * 2);
-                ctx.fill();
-            }
+    //         // ── Center of mass — magenta (only when it is moved off-centre) ──
+    //         const rb = collider.entity?.getComponent("rigidbody") || collider.entity?.getComponent("rigidbody2d");
+    //         const com = rb?.centerOfMass;
+    //         if (useOBB && com && (com.x !== 0 || com.y !== 0)) {
+    //             ctx.strokeStyle = "#E040FB";
+    //             ctx.fillStyle = "#E040FB";
+    //             ctx.lineWidth = 1.5;
+    //             ctx.beginPath();
+    //             ctx.arc(com.x, com.y, 5, 0, Math.PI * 2);
+    //             ctx.stroke();
+    //             ctx.beginPath();
+    //             ctx.arc(com.x, com.y, 1.8, 0, Math.PI * 2);
+    //             ctx.fill();
+    //         }
 
-            ctx.restore();
+    //         ctx.restore();
 
-            // ── Direction arrow — orange (drawn in world space, from the centre) ─
-            ctx.save();
-            const shorter = Math.min(w, h);
-            const arrowLen = shorter * 0.55 + 18;
-            const headSize = 8;
+    //         // ── Direction arrow — orange (drawn in world space, from the centre) ─
+    //         ctx.save();
+    //         const shorter = Math.min(w, h);
+    //         const arrowLen = shorter * 0.55 + 18;
+    //         const headSize = 8;
 
-            const tipX = cx + Math.sin(angle) * arrowLen;
-            const tipY = cy - Math.cos(angle) * arrowLen;
+    //         const tipX = cx + Math.sin(angle) * arrowLen;
+    //         const tipY = cy - Math.cos(angle) * arrowLen;
 
-            const lx = tipX - Math.cos(angle) * headSize - Math.sin(angle) * headSize;
-            const ly = tipY - Math.sin(angle) * headSize + Math.cos(angle) * headSize;
-            const rx = tipX + Math.cos(angle) * headSize - Math.sin(angle) * headSize;
-            const ry = tipY + Math.sin(angle) * headSize + Math.cos(angle) * headSize;
+    //         const lx = tipX - Math.cos(angle) * headSize - Math.sin(angle) * headSize;
+    //         const ly = tipY - Math.sin(angle) * headSize + Math.cos(angle) * headSize;
+    //         const rx = tipX + Math.cos(angle) * headSize - Math.sin(angle) * headSize;
+    //         const ry = tipY + Math.sin(angle) * headSize + Math.cos(angle) * headSize;
 
-            ctx.strokeStyle = "#FF6D00";
-            ctx.lineWidth = 2;
-            ctx.setLineDash([6, 3]);
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(tipX, tipY);
-            ctx.stroke();
-            ctx.setLineDash([]);
+    //         ctx.strokeStyle = "#FF6D00";
+    //         ctx.lineWidth = 2;
+    //         ctx.setLineDash([6, 3]);
+    //         ctx.beginPath();
+    //         ctx.moveTo(cx, cy);
+    //         ctx.lineTo(tipX, tipY);
+    //         ctx.stroke();
+    //         ctx.setLineDash([]);
 
-            ctx.strokeStyle = "#FFAB40";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(tipX, tipY); ctx.lineTo(lx, ly);
-            ctx.moveTo(tipX, tipY); ctx.lineTo(rx, ry);
-            ctx.stroke();
+    //         ctx.strokeStyle = "#FFAB40";
+    //         ctx.lineWidth = 2;
+    //         ctx.beginPath();
+    //         ctx.moveTo(tipX, tipY); ctx.lineTo(lx, ly);
+    //         ctx.moveTo(tipX, tipY); ctx.lineTo(rx, ry);
+    //         ctx.stroke();
 
-            ctx.fillStyle = "#FFAB40";
-            ctx.beginPath();
-            ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
-            ctx.fill();
+    //         ctx.fillStyle = "#FFAB40";
+    //         ctx.beginPath();
+    //         ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
+    //         ctx.fill();
 
-            ctx.restore();
-        }
-    }
+    //         ctx.restore();
+    //     }
+    // }
 
     // drawRigidbodies(ctx, scene) {
     //     // for (const rb of scene._rigidbody2D) {
@@ -386,6 +386,237 @@ export class CanvasRenderer extends Renderer {
     //         ctx.restore();
     //     }
     // }
+
+    drawColliders(ctx, scene) {
+        // Rotated / real shapes only when the active engine really collides with them
+        // (Physics2DOBB sets usesOBB = true). Old engines + old colliders stay axis-aligned.
+        const engineOBB = scene.game?.physics?.usesOBB === true;
+
+        for (const collider of scene._colliders) {
+            const t = collider.transform;
+            const angle = t?.worldRotation?.z ?? t?.rotation?.z ?? 0;
+            const isTrigger = collider.isTrigger;
+            const color = isTrigger ? "#FFD600" : "#00E676";
+
+            // ── geometry ─────────────────────────────────────────────────────
+            // shape collider (circle / capsule / polygon / edge / box)
+            const sd = engineOBB && typeof collider.getShapeData === "function"
+                ? collider.getShapeData(Math.abs(t.worldScale?.x ?? 1), Math.abs(t.worldScale?.y ?? 1))
+                : null;
+
+            let cx, cy, w, h, boxAngle;
+            if (sd) {
+                const o = collider.getOBB();
+                cx = o.cx; cy = o.cy; w = o.hw * 2; h = o.hh * 2; boxAngle = o.angle;
+            } else if (engineOBB && typeof collider.getOBB === "function") {
+                const o = collider.getOBB();
+                cx = o.cx; cy = o.cy; w = o.hw * 2; h = o.hh * 2; boxAngle = o.angle;
+            } else {
+                const b = collider.bounds;
+                cx = b.x + b.width / 2; cy = b.y + b.height / 2;
+                w = b.width; h = b.height; boxAngle = 0;
+            }
+
+            ctx.save();
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = isTrigger ? 1.5 : 2;
+            ctx.setLineDash(isTrigger ? [5, 4] : []);
+
+            if (sd) {
+                // ── real shape, drawn in the entity's own (rotated) frame ────
+                const wp = t.worldPosition ?? t.position;
+                ctx.translate(wp.x, wp.y);
+                ctx.rotate(angle);
+
+                const pieces = sd.shapes;
+
+                if (sd.fast) {
+                    ctx.strokeRect(-sd.hx, -sd.hy, sd.hx * 2, sd.hy * 2);
+                } else if (sd.type === "circle" || (pieces[0] && pieces[0].t === 0)) {
+                    const c0 = pieces[0];
+                    if (c0) {
+                        ctx.beginPath();
+                        ctx.arc(c0.x[0], c0.y[0], c0.r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        // radius line → shows the rotation of the circle
+                        ctx.beginPath();
+                        ctx.moveTo(c0.x[0], c0.y[0]);
+                        ctx.lineTo(c0.x[0] + c0.r, c0.y[0]);
+                        ctx.stroke();
+                    }
+                } else if (sd.type === "capsule" && pieces[0]) {
+                    const s0 = pieces[0];
+                    const a = Math.atan2(s0.y[1] - s0.y[0], s0.x[1] - s0.x[0]);
+                    ctx.beginPath();
+                    ctx.arc(s0.x[0], s0.y[0], s0.r, a + Math.PI / 2, a + Math.PI * 1.5);
+                    ctx.arc(s0.x[1], s0.y[1], s0.r, a - Math.PI / 2, a + Math.PI / 2);
+                    ctx.closePath();
+                    ctx.stroke();
+                    // the core segment
+                    ctx.globalAlpha = 0.45;
+                    ctx.beginPath();
+                    ctx.moveTo(s0.x[0], s0.y[0]);
+                    ctx.lineTo(s0.x[1], s0.y[1]);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                } else if (sd.type === "edge") {
+                    const o = sd.outline;
+                    ctx.beginPath();
+                    ctx.moveTo(o[0].x, o[0].y);
+                    for (let i = 1; i < o.length; i++) ctx.lineTo(o[i].x, o[i].y);
+                    if (sd.closed) ctx.closePath();
+                    ctx.stroke();
+                    // vertices
+                    ctx.fillStyle = color;
+                    for (const p of o) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // polygon (or a box with an offset)
+                    const o = sd.outline;
+                    if (o.length) {
+                        ctx.beginPath();
+                        ctx.moveTo(o[0].x, o[0].y);
+                        for (let i = 1; i < o.length; i++) ctx.lineTo(o[i].x, o[i].y);
+                        ctx.closePath();
+                        ctx.stroke();
+                    }
+                    // concave polygons are split into convex pieces — show the seams faintly
+                    if (pieces.length > 1) {
+                        ctx.globalAlpha = 0.3;
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([3, 3]);
+                        for (const p of pieces) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x[0], p.y[0]);
+                            for (let i = 1; i < p.n; i++) ctx.lineTo(p.x[i], p.y[i]);
+                            ctx.closePath();
+                            ctx.stroke();
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+                }
+                ctx.setLineDash([]);
+
+                // centre of mass (relative to the entity origin, rotates with it)
+                const rb = collider.entity?.getComponent("rigidbody") || collider.entity?.getComponent("rigidbody2d");
+                const com = rb?.centerOfMass;
+                if (com && (com.x !== 0 || com.y !== 0)) {
+                    ctx.strokeStyle = "#E040FB";
+                    ctx.fillStyle = "#E040FB";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(com.x, com.y, 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(com.x, com.y, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // entity origin — cyan
+                ctx.fillStyle = "#00E5FF";
+                ctx.beginPath();
+                ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // anchor — relative to the shape's own bounding box
+                const anchor = collider.anchor ?? { x: 0.5, y: 0.5 };
+                const ax = sd.minX + (sd.maxX - sd.minX) * anchor.x;
+                const ay = sd.minY + (sd.maxY - sd.minY) * anchor.y;
+                ctx.strokeStyle = "#FF1744";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(ax - 6, ay); ctx.lineTo(ax + 6, ay);
+                ctx.moveTo(ax, ay - 6); ctx.lineTo(ax, ay + 6);
+                ctx.stroke();
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // ── plain box: rotated about its centre when the engine does OBB ──
+                ctx.translate(cx, cy);
+                ctx.rotate(boxAngle);
+                ctx.strokeRect(-w / 2, -h / 2, w, h);
+                ctx.setLineDash([]);
+
+                const anchor = collider.anchor ?? { x: 0.5, y: 0.5 };
+                const ax = (anchor.x - 0.5) * w;
+                const ay = (anchor.y - 0.5) * h;
+                ctx.strokeStyle = "#FF1744";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(ax - 6, ay); ctx.lineTo(ax + 6, ay);
+                ctx.moveTo(ax, ay - 6); ctx.lineTo(ax, ay + 6);
+                ctx.stroke();
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = "#00E5FF";
+                ctx.beginPath();
+                ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const rb = collider.entity?.getComponent("rigidbody") || collider.entity?.getComponent("rigidbody2d");
+                const com = rb?.centerOfMass;
+                if (engineOBB && com && (com.x !== 0 || com.y !== 0)) {
+                    ctx.strokeStyle = "#E040FB";
+                    ctx.fillStyle = "#E040FB";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(com.x, com.y, 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(com.x, com.y, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+
+            // ── Direction arrow — orange (world space, from the collider centre) ──
+            ctx.save();
+            const shorter = Math.min(w, h);
+            const arrowLen = shorter * 0.55 + 18;
+            const headSize = 8;
+
+            const tipX = cx + Math.sin(angle) * arrowLen;
+            const tipY = cy - Math.cos(angle) * arrowLen;
+
+            const lx = tipX - Math.cos(angle) * headSize - Math.sin(angle) * headSize;
+            const ly = tipY - Math.sin(angle) * headSize + Math.cos(angle) * headSize;
+            const rx = tipX + Math.cos(angle) * headSize - Math.sin(angle) * headSize;
+            const ry = tipY + Math.sin(angle) * headSize + Math.cos(angle) * headSize;
+
+            ctx.strokeStyle = "#FF6D00";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(tipX, tipY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = "#FFAB40";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY); ctx.lineTo(lx, ly);
+            ctx.moveTo(tipX, tipY); ctx.lineTo(rx, ry);
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFAB40";
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    }
 
     drawRigidbodies(ctx, scene) {
         const engineOBB = scene.game?.physics?.usesOBB === true;

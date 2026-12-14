@@ -11,6 +11,7 @@ import { Rigidbody2DComponent, RigidbodyComponent } from "../../../src/index.js"
 import { SpriteComponent } from "../../../src/index.js";
 import { AnimatorComponent, AnimationClip, AnimatorController } from "../../../src/index.js";
 import { AudioSource } from "../../../src/index.js";
+import { ColliderPlusComponent } from "../../../src/core/components/ColliderPlusComponent.js";
 
 
 const idleClip = new AnimationClip({
@@ -108,7 +109,8 @@ export function Player(x = 100, y = 100) {
     scale: { x: 1.4, y: 1.4 }
   }));
 
-  player.addComponent("collider", new ColliderComponent({ width: 20, height: 45 }));
+  // player.addComponent("collider", new ColliderComponent({ width: 20, height: 45 }));
+  player.addComponent("collider", new ColliderPlusComponent({ width: 20, height: 45, friction: 0, }));
 
   player.addComponent("rigidbody", new RigidbodyComponent({
     mass: 1,
