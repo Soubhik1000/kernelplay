@@ -208,7 +208,8 @@ class PlayerController extends ScriptComponent {
     if (Keyboard.isPressed(KeyCode.ArrowRight) || this._moveRight || touch?.moveRight) {
       // rb.addForce(this.force, 0);
       rb.velocity.x = this.speed;
-      this.sprite.flipX = false;
+      // this.sprite.flipX = false;
+      transform.scale.x = 1.4;
       // console.log(this.UI_EventHandeler);
       // console.log(this.UI_EventHandeler.getComponent('Script'));
 
@@ -216,7 +217,9 @@ class PlayerController extends ScriptComponent {
     if (Keyboard.isPressed(KeyCode.ArrowLeft) || this._moveLeft || touch?.moveLeft) {
       // rb.addForce(-this.force, 0);
       rb.velocity.x = -this.speed;
-      this.sprite.flipX = true;
+      transform.scale.x = -1.4;
+      // transform.scale.y = -1.4;
+      // this.sprite.flipX = true;
     }
 
     // Drive animator — speed parameter only

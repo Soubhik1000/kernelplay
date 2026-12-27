@@ -69,10 +69,10 @@ export class Level3 extends Scene {
 
 
         this.addEntity(camera);
-        this.addEntity(player);
         this.addEntity(wall);
         this.addEntity(gun);
         this.addEntity(new Wall(500, 140, true));
         this.addEntity(ball);
+        this.addEntity(player);
     }
 }

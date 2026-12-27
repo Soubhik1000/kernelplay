@@ -30,10 +30,10 @@ class MyGame extends Game {
     this.sceneManager.addScene(new Level4("Level4"));
     this.sceneManager.addScene(new BenchmarkScene("Benchmark"));
 
-    // this.sceneManager.startScene("Level1");
+    this.sceneManager.startScene("Level1");
     // this.sceneManager.startScene("Level2");
     // this.sceneManager.startScene("Level3");
-    this.sceneManager.startScene("Level4");
+    // this.sceneManager.startScene("Level4");
     // this.sceneManager.startScene("Benchmark");
     // this.sceneManager.startScene("Menu");
 
@@ -55,7 +55,7 @@ const game = new MyGame({
   // physics: new Physics3D,
   // physics: new Physics2DSolver,
   // physics: new Physics2DRigid,
-  physics: new Physics2DOBB,
+  // physics: new Physics2DOBB,
   width: 800,
   height: 600,
   fps: 60,

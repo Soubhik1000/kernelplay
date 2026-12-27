@@ -14,6 +14,7 @@ import { UICanvas } from "./ui/Uicanvas.js";
 import { DebugOverlay } from "./DebugOverlay.js"
 import { DebugStats } from "../utils/DebugStats.js";
 import { Physics2D } from "./physics/Physics2D.js";
+import { Physics2DSolver } from "./physics/Physics2DSolver.js";
 import { Input } from "../input/Input.js";
 
 export class Game {
@@ -29,7 +30,8 @@ export class Game {
     this.audio = new AudioManager();
 
     // In constructor, after renderer init:
-    this.physics = options.physics || new Physics2D();
+    // this.physics = options.physics || new Physics2D();
+    this.physics = options.physics || new Physics2DSolver();
 
     // In SceneManager.startScene (or wherever scene.game is injected):
     // scene.physics = this.game.physics;

@@ -130,7 +130,7 @@ export class Entity {
    *
    * Returns true on success, false if the request was refused.
    */
-  setParent(parent, keepWorld = true) {
+  setParent(parent, keepWorld = false) {
     // undefined almost always means a bug (e.g. a factory that returned nothing),
     // so refuse loudly instead of silently un-parenting. Use null to un-parent.
     if (parent === undefined) {

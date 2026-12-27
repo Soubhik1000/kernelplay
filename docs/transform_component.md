@@ -66,7 +66,7 @@ The `rotation` property controls the entity's orientation.
 
 ```js
 player.addComponent("transform", new TransformComponent({
-  rotation: 45
+  rotation: { x: 0, y: 0, z: 0 },
 }));
 ```
 
@@ -75,7 +75,7 @@ Modify rotation at runtime:
 ```js
 const transform = player.getComponent("transform");
 
-transform.rotation = 90;
+transform.rotation.z = 90;
 ```
 
 ## Scale
@@ -111,16 +111,6 @@ class PlayerController extends ScriptComponent {
     this.transform = this.entity.getComponent("transform");
   }
 
-  update(dt) {
-    this.transform.position.x += 100 * dt;
-  }
-}
-```
-
-KernelPlay-JS also provides the `this.transform` shorthand inside `ScriptComponent`.
-
-```js
-class PlayerController extends ScriptComponent {
   update(dt) {
     this.transform.position.x += 100 * dt;
   }
@@ -168,7 +158,7 @@ const player = new Entity("Player");
 
 player.addComponent("transform", new TransformComponent({
   position: { x: 300, y: 200, z: 0 },
-  rotation: 0,
+  rotation: { x: 0, y: 0, z: 0 },
   scale: { x: 1, y: 1, z: 1 }
 }));
 

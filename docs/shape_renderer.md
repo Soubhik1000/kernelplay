@@ -23,7 +23,7 @@ const entity = new Entity("Shape");
 
 entity.addComponent(
     new ShapeRenderer({
-        type: "rectangle",
+        shape: "rectangle",
         width: 100,
         height: 100,
         color: "#ff0000"
@@ -46,7 +46,7 @@ const rect = new Entity("Rectangle");
 
 rect.addComponent(
     new ShapeRenderer({
-        type: "rectangle",
+        shape: "rectangle",
         width: 120,
         height: 80,
         color: "#ff0000"
@@ -65,7 +65,7 @@ const circle = new Entity("Circle");
 
 circle.addComponent(
     new ShapeRenderer({
-        type: "circle",
+        shape: "circle",
         radius: 50,
         color: "#00ff00"
     })
@@ -83,7 +83,7 @@ const ellipse = new Entity("Ellipse");
 
 ellipse.addComponent(
     new ShapeRenderer({
-        type: "ellipse",
+        shape: "ellipse",
         radiusX: 70,
         radiusY: 40,
         color: "#0000ff"
@@ -102,7 +102,7 @@ const roundedRect = new Entity("RoundedRectangle");
 
 roundedRect.addComponent(
     new ShapeRenderer({
-        type: "roundedrect",
+        shape: "roundedrect",
         width: 120,
         height: 80,
         radius: 15,
@@ -122,7 +122,7 @@ const triangle = new Entity("Triangle");
 
 triangle.addComponent(
     new ShapeRenderer({
-        type: "triangle",
+        shape: "triangle",
         width: 100,
         height: 100,
         color: "#9900ff"
@@ -141,7 +141,7 @@ const polygon = new Entity("Polygon");
 
 polygon.addComponent(
     new ShapeRenderer({
-        type: "polygon",
+        shape: "polygon",
         points: [
             { x: 0, y: -50 },
             { x: 50, y: 0 },
@@ -164,7 +164,7 @@ const line = new Entity("Line");
 
 line.addComponent(
     new ShapeRenderer({
-        type: "line",
+        shape: "line",
         points: [
             { x: -50, y: 0 },
             { x: 50, y: 0 }
@@ -190,7 +190,7 @@ const filledShape = new Entity("FilledShape");
 
 filledShape.addComponent(
     new ShapeRenderer({
-        type: "rectangle",
+        shape: "rectangle",
         width: 100,
         height: 100,
         color: "#ff0000"
@@ -209,7 +209,7 @@ const outlineShape = new Entity("OutlineShape");
 
 outlineShape.addComponent(
     new ShapeRenderer({
-        type: "rectangle",
+        shape: "rectangle",
         width: 100,
         height: 100,
         fill: false,
@@ -230,7 +230,7 @@ const styledShape = new Entity("StyledShape");
 
 styledShape.addComponent(
     new ShapeRenderer({
-        type: "circle",
+        shape: "circle",
         radius: 50,
         color: "#0000ff",
         stroke: "#ffffff",
@@ -249,7 +249,7 @@ You can modify a shape's appearance while the game is running. This is useful fo
 const shape = new Entity("DynamicShape");
 
 const renderer = new ShapeRenderer({
-    type: "rectangle",
+    shape: "rectangle",
     width: 100,
     height: 100,
     color: "#ff0000"
