@@ -63,7 +63,7 @@ t.rotation.z += 0.01;
 
 You can access and modify transform properties directly at runtime. For example, changing `position.x` moves the entity along the X axis, while modifying `rotation.z` rotates it around the Z axis.
 
-**Full Documentation:** [TransformComponent](./transform.md)
+**Full Documentation:** [TransformComponent](./transform_component.md)
 
 ---
 
@@ -146,7 +146,7 @@ entity.addComponent("collider", new ColliderComponent({
 
 Colliders are useful for player boundaries, walls, obstacles, interaction zones, and other objects that require collision detection.
 
-**Full Documentation:** [ColliderComponent](./collider.md)
+**Full Documentation:** [ColliderComponent](./physics.md#collidercomponent)
 
 ---
 
@@ -184,7 +184,7 @@ rb.addForce({ x: 0, y: -500 });  // impulse upward
 
 You can also modify velocity and apply forces at runtime to control how an entity moves.
 
-**Full Documentation:** [RigidbodyComponent](./rigidbody.md)
+**Full Documentation:** [RigidbodyComponent](./physics.md#rigidbodycomponent)
 
 ---
 
@@ -214,7 +214,7 @@ entity.addComponent("renderer", new BoxRenderComponent(
 - `color` – Sets the rectangle color.
 - `zIndex` – Controls the rendering order.
 
-**Full Documentation:** [Rendering System](./rendering.md)
+**Full Documentation:** [Rendering System](./shape_renderer.md)
 
 ---
 
@@ -242,7 +242,7 @@ entity.addComponent("renderer", new ShapeRenderer({
 - `width` / `height` – Defines the shape dimensions.
 - `color` – Sets the shape color.
 
-**Full Documentation:** [Rendering System](./rendering.md)
+**Full Documentation:** [Rendering System](./shape_renderer.md)
 
 ---
 
@@ -268,7 +268,7 @@ entity.addComponent("renderer", new SpriteComponent({
 - `image` – Path to the image asset.
 - `width` / `height` – Defines the sprite dimensions.
 
-**Full Documentation:** [Rendering System](./rendering.md)
+**Full Documentation:** [Rendering System](./sprite-management.md)
 
 ---
 
@@ -359,7 +359,7 @@ camera.addComponent("listener", new AudioListener());
 
 This is particularly useful for games where sound volume changes depending on the distance between an audio source and the listener.
 
-**Full Documentation:** [Audio System](./audio.md)
+**Full Documentation:** [Audio System](./audio.md#-audiolistener--attach-to-camera-entity)
 
 ---
 
@@ -392,7 +392,7 @@ In this example, the `Spinner` script continuously rotates the entity using the 
 
 Scripts are useful for implementing player movement, enemy AI, gameplay mechanics, interactive objects, and other custom behaviors.
 
-**Full Documentation:** [Script Lifecycle](./lifecycle)
+**Full Documentation:** [Script Lifecycle](./script-lifecycle.md) 
 
 ---
 
