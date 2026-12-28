@@ -15,17 +15,17 @@ This page provides an overview of the available components, their purpose, and b
 
 | Component | Description | Documentation |
 |---|---|---|
-| [TransformComponent](#transformcomponent) | Controls position, rotation, and scale. | [Full Docs](./transform.md) |
+| [TransformComponent](#transformcomponent) | Controls position, rotation, and scale. | [Full Docs](./transform_component.md) |
 | [CameraComponent](#cameracomponent) | Controls the game camera and target following. | [Full Docs](./camera.md) |
-| [ColliderComponent](#collidercomponent) | Handles collision detection and triggers. | [Full Docs](./collider.md) |
-| [RigidbodyComponent](#rigidbodycomponent) | Provides physics simulation. | [Full Docs](./rigidbody.md) |
-| [BoxRenderComponent](#boxrendercomponent) | Renders filled rectangles. | [Full Docs](./rendering.md) |
-| [ShapeRenderer](#shaperenderer) | Renders basic geometric shapes. | [Full Docs](./rendering.md) |
-| [SpriteComponent](#spritecomponent) | Renders image-based sprites. | [Full Docs](./rendering.md) |
+| [ColliderComponent](#collidercomponent) | Handles collision detection and triggers. | [Full Docs](./physics.md#collidercomponent) |
+| [RigidbodyComponent](#rigidbodycomponent) | Provides physics simulation. | [Full Docs](./physics.md#rigidbodycomponent) |
+| [BoxRenderComponent](#boxrendercomponent) | Renders filled rectangles. | [Full Docs](#boxrendercomponent) |
+| [ShapeRenderer](#shaperenderer) | Renders basic geometric shapes. | [Full Docs](./shape_renderer.md) |
+| [SpriteComponent](#spritecomponent) | Renders image-based sprites. | [Full Docs](./sprite-management.md) |
 | [AnimatorComponent](#animatorcomponent) | Controls entity animations. | [Full Docs](./animation.md) |
 | [AudioSource](#audiosource) | Plays audio clips. | [Full Docs](./audio.md) |
-| [AudioListener](#audiolistener) | Defines the spatial audio listening position. | [Full Docs](./audio.md) |
-| [ScriptComponent](#scriptcomponent) | Adds custom entity behavior. | [Full Docs](./lifecycle.md) |
+| [AudioListener](#audiolistener) | Defines the spatial audio listening position. | [Full Docs](./audio.md#-audiolistener--attach-to-camera-entity) |
+| [ScriptComponent](#scriptcomponent) | Adds custom entity behavior. | [Full Docs](./script-lifecycle.md) |
 
 ---
 
@@ -400,15 +400,15 @@ Scripts are useful for implementing player movement, enemy AI, gameplay mechanic
 
 Explore other KernelPlay-JS systems to understand how components work together.
 
-- [Getting Started](../README.md)
-- [Entity System](./entity.md)
-- [Scene Management](./scenes.md)
+- [Getting Started](https://soubhik-rjs.github.io/kernelplay-js-demo/docs/getting-started/)
+- [Entity System](./entity_system.md)
+- [Scene Management](./scene_management.md)
 - [Camera System](./camera.md)
 - [Physics System](./physics.md)
-- [Rendering System](./rendering.md)
+- [Rendering System](./renderers.md)
 - [Animation System](./animation.md)
 - [Audio System](./audio.md)
-- [Script Lifecycle](./lifecycle)
+- [Script Lifecycle](./script-lifecycle.md)
 
 ---
 

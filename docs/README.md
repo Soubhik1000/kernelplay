@@ -2,6 +2,7 @@
 
 [← Back to main README](../README.md)
 
+
 <h2>🚀 Start Here</h2>
 <table>
 <tr>
@@ -30,7 +31,24 @@
 </tr>
 <tr>
 <td align="center"><h3>🔫 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/object-pooling.md">Object Pooling</a></h3><p>Entity recycling for bullets and other short-lived objects.</p></td>
+<td align="center"><h3>🔧 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/debug-system.md">Debug System</a></h3><p>UI overlay with live stats, and in-world draw layers for physics, bounds, and cameras.</p></td>
 <td></td>
+</tr>
+</table>
+
+<h2>🎨 Graphics & UI</h2>
+<table>
+<tr>
+<td width="50%" align="center"><h3>🖥️ <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/renderers.md">Renderers</a></h3><p>Canvas 2D, Pixi.js and Three.js backends.</p></td>
+<td width="50%" align="center"><h3>🔷 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/shape_renderer.md">Shape Renderer</a></h3><p>Draw basic shapes for your entities.</p></td>
+</tr>
+<tr>
+<td align="center"><h3>🖼️ <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/sprite-management.md">Sprite Management</a></h3><p>Sprite sheets, atlases, and efficient sprite rendering.</p></td>
+<td align="center"><h3>🎞️ <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/animation.md">Advanced Animation</a></h3><p>AnimationClip, AnimatorController and AnimatorComponent.</p><p><code>New in v0.3.0</code></p></td>
+</tr>
+<tr>
+<td align="center"><h3>🎥 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/camera.md">Multiple Cameras</a></h3><p>Smooth follow, bounds, shake and switching cameras.</p><p><code>New in v0.2.3</code></p></td>
+<td align="center"><h3>🪟 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/ui.md">UI System</a></h3><p>Panels, text, buttons, bars, layers and world-space labels.</p><p><code>New in v0.4.0</code></p></td>
 </tr>
 </table>
 

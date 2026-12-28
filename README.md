@@ -211,6 +211,7 @@ new MyGame({ width: 800, height: 600, fps: 60 }).start();
 </tr>
 <tr>
 <td align="center"><h3>🔫 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/object-pooling.md">Object Pooling</a></h3><p>Entity recycling for bullets and other short-lived objects.</p></td>
+<td align="center"><h3>🔧 <a href="https://github.com/Soubhik1000/kernelplay/blob/master/docs/debug-system.md">Debug System</a></h3><p>UI overlay with live stats, and in-world draw layers for physics, bounds, and cameras.</p></td>
 <td></td>
 </tr>
 </table>
